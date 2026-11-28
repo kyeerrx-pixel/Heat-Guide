@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>청량리동 폭염 대응 지도</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========================
+       1. FIRST SCREEN (INTRO)
+       ======================== -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <div class="intro-badge-row">
+        <span class="badge badge-sky">서울특별시 동대문구 청량리동</span>
+        <span class="badge badge-green">폭염 대응·녹지·보행환경 지도</span>
+      </div>
+      <h1 id="introTitle" class="intro-title">청량리동 폭염 대응 지도</h1>
+      <p class="intro-desc">
+        청량리동의 무더위쉼터, 공원 및 녹지, 보전산지, 가로수, 지표면온도 분포와 보행 네트워크를 한눈에 확인하고,
+        무더위쉼터 접근성 모의분석 결과를 비교해 볼 수 있는 지도 서비스입니다.
+      </p>
+
+      <ul class="intro-features">
+        <li>
+          <span class="intro-step-num">1</span>
+          <div><strong>원하는 정보만 선택 표시</strong> — 왼쪽 메뉴에서 보고 싶은 공간정보 레이어를 자유롭게 켜고 끌 수 있습니다.</div>
+        </li>
+        <li>
+          <span class="intro-step-num">2</span>
+          <div><strong>시설·구역 클릭 상세 확인</strong> — 지도에 표시된 무더위쉼터(파란색 아이콘), 공원(초록색 아이콘), 보전산지(진한 초록색 영역) 등을 클릭하면 정보창이 열립니다.</div>
+        </li>
+        <li>
+          <span class="intro-step-num">3</span>
+          <div><strong>접근성 시나리오 비교</strong> — 기존 무더위쉼터 기준(13.94km)과 후보지 2곳 추가 모의분석(5.01km)을 전환해 비교합니다.</div>
+        </li>
+      </ul>
+
+      <div class="intro-notice">
+        <strong>이용 전 확인사항</strong>
+        지표면온도는 <strong>2020년 분포 자료</strong>로 현재 기온이나 실시간 체감온도가 아니며, 접근성 및 후보지 추가 수치는
+        실제 설치 효과가 아닌 <strong>모의분석 결과</strong>입니다.
+      </div>
+
+      <button id="startMapBtn" class="intro-cta" type="button">
+        <span>지도 시작하기</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================
+       2. MAIN MAP APPLICATION
+       ======================== -->
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s7-5.3 7-12a7 7 0 1 0-14 0c0 6.7 7 12 7 12z"/>
+            <circle cx="12" cy="10" r="2.5"/>
+          </svg>
+        </div>
+        <span class="brand-title">청량리동 폭염 대응 지도</span>
+        <span class="brand-region">서울 동대문구 청량리동</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="mobileMenuBtn" class="header-btn mobile-menu-btn" type="button" aria-label="레이어 및 분석 메뉴 열기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+          <span>레이어·분석</span>
+        </button>
+        <button id="openCompareHeaderBtn" class="header-btn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M3 3v18h18"/><rect x="7" y="10" width="4" height="7" rx="1"/><rect x="14" y="6" width="4" height="11" rx="1"/>
+          </svg>
+          <span>분석 비교</span>
+        </button>
+        <button id="openIntroBtn" class="header-btn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>안내</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div id="mobileBackdrop" class="drawer-backdrop"></div>
+
+      <!-- LEFT SIDEBAR: LAYERS & ANALYSIS -->
+      <aside id="leftPanel" class="left-panel" aria-label="지도 레이어 및 분석 선택">
+        <section class="panel-section">
+          <div class="panel-section-header">
+            <h2 class="panel-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+              </svg>
+              지도 레이어 선택
+            </h2>
+            <div class="quick-links">
+              <button id="selectAllLayersBtn" class="text-action-btn" type="button">전체 켜기</button>
+              <button id="clearAllLayersBtn" class="text-action-btn" type="button">모두 끄기</button>
+            </div>
+          </div>
+
+          <div class="layer-list" id="layerList">
+            <!-- 무더위쉼터 (파란색 아이콘) -->
+            <label class="layer-item active" data-layer="shelters">
+              <div class="layer-left">
+                <input class="layer-checkbox" type="checkbox" value="shelters" checked />
+                <span class="layer-swatch" style="background:#e0f2fe;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#0284c7" aria-hidden="true">
+                    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+                  </svg>
+                </span>
+                <div class="layer-text">
+                  <span class="layer-name">무더위쉼터</span>
+                  <span class="layer-sub">파란색 아이콘 · 6개소 위치 표시</span>
+                </div>
+              </div>
+            </label>
+
+            <!-- 공원 및 녹지 (초록색 아이콘) -->
+            <label class="layer-item active green-item" data-layer="parks">
+              <div class="layer-left">
+                <input class="layer-checkbox" type="checkbox" value="parks" checked />
+                <span class="layer-swatch" style="background:#dcfce7;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true">
+                    <path d="M12 2a6 6 0 0 0-5.4 8.6A4.5 4.5 0 0 0 7.5 19H11v3h2v-3h3.5a4.5 4.5 0 0 0 .9-8.4A6 6 0 0 0 12 2z"/>
+                  </svg>
+                </span>
+                <div class="layer-text">
+                  <span class="layer-name">공원 및 녹지</span>
+                  <span class="layer-sub">초록색 아이콘 · 2개소 위치 표시</span>
+                </div>
+              </div>
+            </label>
+
+            <!-- 보전산지 (진한 초록색 영역) -->
+            <label class="layer-item active green-item" data-layer="forests">
+              <div class="layer-left">
+                <input class="layer-checkbox" type="checkbox" value="forests" checked />
+                <span class="layer-swatch" style="background:#bbf7d0;">
+                  <span style="width:14px;height:14px;border-radius:4px;background:#14532d;display:block;"></span>
+                </span>
+                <div class="layer-text">
+                  <span class="layer-name">보전산지</span>
+                  <span class="layer-sub">진한 초록색 지정 구역</span>
+                </div>
+              </div>
+            </label>
+
+            <!-- 가로수 -->
+            <label class="layer-item green-item" data-layer="trees">
+              <div class="layer-left">
+                <input class="layer-checkbox" type="checkbox" value="trees" />
+                <span class="layer-swatch" style="background:#ecfdf5;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#15803d" aria-hidden="true">
+                    <path d="M12 2 6.5 10h3L5.5 16h5v5h3v-5h5l-4-6h3L12 2z"/>
+                  </svg>
+                </span>
+                <div class="layer-text">
+                  <span class="layer-name">가로수</span>
+                  <span class="layer-sub">주요 도로변 등록 분포</span>
+                </div>
+              </div>
+            </label>
+
+            <!-- 지표면온도 -->
+            <label class="layer-item heat-item" data-layer="lst">
+              <div class="layer-left">
+                <input class="layer-checkbox" type="checkbox" value="lst" />
+                <span class="layer-swatch" style="background:linear-gradient(135deg,#fde047,#f97316,#dc2626);"></span>
+                <div class="layer-text">
+                  <span class="layer-name">지표면온도 (2020년)</span>
+                  <span class="layer-sub">27°C~39°C 열분포 · 2020년 기준</span>
+                </div>
+              </div>
+            </label>
+
+            <!-- 보행 네트워크 -->
+            <label class="layer-item active" data-layer="network">
+              <div class="layer-left">
+                <input class="layer-checkbox" type="checkbox" value="network" checked />
+                <span class="layer-swatch" style="background:#f1f5f9;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.6" aria-hidden="true">
+                    <path d="M4 18 10 6l5 8 5-8"/>
+                  </svg>
+                </span>
+                <div class="layer-text">
+                  <span class="layer-name">보행 네트워크</span>
+                  <span class="layer-sub">청량리동 보행망 (최대 50m 구간)</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="panel-section-header">
+            <h2 class="panel-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.3" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              </svg>
+              분석 기능 선택
+            </h2>
+          </div>
+
+          <div class="analysis-btn-group">
+            <button id="btnAnalysisBaseline" class="analysis-mode-btn baseline" type="button">
+              <div class="analysis-btn-top">
+                <span>기존 무더위쉼터 접근성 분석</span>
+                <span class="metric-pill metric-pill-orange">13.94km</span>
+              </div>
+              <span class="analysis-btn-sub">도보 400m 초과 보행 네트워크 현황 (모의분석)</span>
+            </button>
+
+            <button id="btnAnalysisScenario" class="analysis-mode-btn scenario" type="button">
+              <div class="analysis-btn-top">
+                <span>후보지 2곳 추가 시나리오</span>
+                <span class="metric-pill metric-pill-green">5.01km</span>
+              </div>
+              <span class="analysis-btn-sub">400m 초과 보행망 약 64% 감소 추정 (모의분석)</span>
+            </button>
+          </div>
+
+          <button id="openCompareSidebarBtn" class="compare-cta-btn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+            </svg>
+            <span>두 시나리오 결과 비교하기</span>
+          </button>
+        </section>
+
+        <div class="sidebar-guide">
+          <strong>지도 이용 팁</strong><br />
+          지도 위의 <strong>무더위쉼터·공원 아이콘</strong> 또는 <strong>보전산지 영역</strong>을 클릭하면 정보창이 열립니다. 드래그로 이동, 휠 또는 우측 버튼으로 확대·축소하세요.
+        </div>
+      </aside>
+
+      <!-- CENTER INTERACTIVE MAP -->
+      <main class="map-stage" id="mapStage" aria-label="청량리동 폭염 대응 지도 영역">
+        <div class="map-grid-bg" aria-hidden="true"></div>
+
+        <div class="map-top-bar">
+          <div class="map-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.4" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>청량리동 폭염 대응 지도 · 주소 확인 무더위쉼터(6개소) 및 공원(2개소) 위치 표시</span>
+          </div>
+
+          <div id="mapScenarioBanner" class="map-scenario-banner" role="status" aria-live="polite">
+            <span id="mapScenarioBannerText"></span>
+            <button id="bannerQuickSwitchBtn" class="banner-switch-btn" type="button"></button>
+            <button id="bannerClearBtn" class="banner-switch-btn" style="background:#f1f5f9;color:#475569;" type="button">분석 끄기</button>
+          </div>
+        </div>
+
+        <!-- Zoom & Reset Controls -->
+        <div class="map-controls" aria-label="지도 확대 축소 조작">
+          <button id="zoomInBtn" class="zoom-btn" type="button" title="지도 확대" aria-label="지도 확대">+</button>
+          <button id="zoomOutBtn" class="zoom-btn" type="button" title="지도 축소" aria-label="지도 축소">−</button>
+          <button id="zoomResetBtn" class="zoom-btn reset-btn" type="button" title="기본 위치로 보기" aria-label="지도 초기화">초기화</button>
+        </div>
+
+        <!-- Floating Info Popup Card directly on Map -->
+        <div id="mapPopup" class="map-popup" role="dialog" aria-live="polite" aria-label="선택 시설 상세정보">
+          <div class="popup-header">
+            <span id="popupBadge" class="badge badge-sky">무더위쉼터</span>
+            <button id="popupCloseBtn" class="popup-close-btn" type="button" aria-label="정보창 닫기">✕</button>
+          </div>
+          <div id="popupBody"></div>
+        </div>
+
+        <!-- Dynamic SVG Map -->
+        <svg id="mapViewport" viewBox="0 0 620 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="청량리동 폭염 대응 공간 분포 지도">
+          <defs>
+            <clipPath id="dongClip">
+              <path id="dongBoundaryClipPath"></path>
+            </clipPath>
+            <pattern id="noDataHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="#f1f5f9"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="2"/>
+            </pattern>
+            <pattern id="forestTexture" width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect width="10" height="10" fill="#14532d"/>
+              <circle cx="3" cy="3" r="1" fill="#052e16" opacity="0.55"/>
+              <circle cx="8" cy="8" r="1" fill="#22c55e" opacity="0.22"/>
+            </pattern>
+          </defs>
+
+          <g id="mapWorld">
+            <!-- Base boundary fill -->
+            <path id="dongBaseFill" fill="#ffffff" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Layer: 2020년 지표면온도 -->
+            <g id="layerLst" clip-path="url(#dongClip)" style="display:none;"></g>
+
+            <!-- Layer: 보전산지 (진한 초록색 영역, 공간 경계 유지) -->
+            <g id="layerForests"></g>
+
+            <!-- Layer: 보행 네트워크 -->
+            <g id="layerNetwork"></g>
+
+            <!-- Analysis overlay on map -->
+            <g id="layerAnalysisOverlay" style="display:none;"></g>
+
+            <!-- Layer: 가로수 (나무 아이콘) -->
+            <g id="layerTrees"></g>
+
+            <!-- Layer: 공원 및 녹지 (초록색 아이콘, 2개소) -->
+            <g id="layerParks"></g>
+
+            <!-- Layer: 무더위쉼터 (파란색 아이콘, 6개소) -->
+            <g id="layerShelters"></g>
+
+            <!-- Enclave & outer crisp boundary stroke on top -->
+            <path id="dongEnclavePath" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" />
+            <path id="dongBorderStroke" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" pointer-events="none" />
+
+            <!-- Selection ring for point features -->
+            <g id="selectionIndicator"></g>
+
+            <!-- Cardinal context labels -->
+            <g id="mapOrientationLabels" pointer-events="none" opacity="0.72">
+              <text x="310" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">북부 (공원·보전산지 집중 권역)</text>
+              <text x="310" y="670" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">남부 (시가지 권역)</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Dynamic Legend -->
+        <aside class="map-legend" aria-label="지도 범례">
+          <div class="legend-header">
+            <span class="legend-title">지도 범례</span>
+            <button id="legendToggleBtn" class="legend-toggle-btn" type="button">접기</button>
+          </div>
+          <div id="legendBody" class="legend-body">
+            <!-- Populated dynamically according to active layers -->
+          </div>
+        </aside>
+      </main>
+
+      <!-- RIGHT DRAWER: ANALYSIS COMPARISON -->
+      <aside id="rightDrawer" class="right-drawer hidden" aria-label="분석 결과 비교 패널">
+        <div class="drawer-header">
+          <div class="drawer-title-wrap">
+            <span id="drawerBadge" class="drawer-type-badge badge-sky">모의분석</span>
+            <h2 id="drawerHeading" style="font-size:1.05rem;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">무더위쉼터 접근성 비교</h2>
+          </div>
+          <button id="drawerCloseBtn" class="drawer-close-btn" type="button">닫기</button>
+        </div>
+        <div id="drawerContent" class="drawer-content">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
